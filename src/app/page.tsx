@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import Card from '@/components/Card';
-import { problemas, cartas, CartaSkill, Problema } from '@/data/duelData';
+import { problemas, cartas, CartaSkill, Problema, SkillType } from '@/data/duelData';
 import { calcularTiempoLectura } from '@/lib/readingTime';
 
 const ataquesEnemigos = [
@@ -20,6 +20,30 @@ const ataquesEnemigos = [
 
 interface HomeProps {
   testCartas?: CartaSkill[];
+}
+
+const pistasPorHabilidad: Record<SkillType, string[]> = {
+  Analisis: ['requisitos', 'funcionalidad', 'dashboard', 'métricas', 'datos dispersos'],
+  QA: ['calidad', 'falla', 'reportes vagos', 'reproducir el error', 'errores'],
+  Backend: ['endpoint', 'responder', 'servicios', 'API'],
+  BaseDeDatos: ['base de datos', 'consulta SQL', 'SQL', 'tablas'],
+  Gestion: ['equipo', 'tareas', 'cliente', 'entrega', 'prioridades', 'alcance'],
+  Soporte: ['equipo', 'cliente', 'ayuda'],
+  Automatizacion: ['release', 'probando manualmente', 'pipeline', 'publicar', 'compilación'],
+  Seguridad: ['auditoría', 'estándares', 'documentación está al día', 'autorización', 'información sensible'],
+  DevOps: ['pipeline', 'publicar', 'despliegue', 'servidor'],
+};
+
+function resaltarPistas(descripcion: string, habilidad: SkillType): ReactNode[] {
+  const pistas = [...pistasPorHabilidad[habilidad]].sort((a, b) => b.length - a.length);
+  const regex = new RegExp(`(${pistas.join('|')})`, 'gi');
+
+  return descripcion.split(regex).map((fragmento, index) => {
+    const esPista = pistas.some((pista) => fragmento.localeCompare(pista, 'es', { sensitivity: 'base' }) === 0);
+    return esPista
+      ? <mark key={`${fragmento}-${index}`} className="problem-keyword">{fragmento}</mark>
+      : fragmento;
+  });
 }
 
 export default function Home({ testCartas }: HomeProps = {}) {
@@ -58,6 +82,7 @@ export default function Home({ testCartas }: HomeProps = {}) {
   const [juegoPausado, setJuegoPausado] = useState(false);
   const [mostrarConfirmacionHuir, setMostrarConfirmacionHuir] = useState(false);
   const [mensajeAtaqueEnemigo, setMensajeAtaqueEnemigo] = useState<string>('');
+  const [animarAtaqueEnemigo, setAnimarAtaqueEnemigo] = useState(false);
   const [mensajeExitoParcial, setMensajeExitoParcial] = useState<string>('');
   
   // ESTADO PARA EL CONTRAATAQUE
@@ -143,7 +168,7 @@ export default function Home({ testCartas }: HomeProps = {}) {
     return robadas;
   }, []);
 
-  const iniciarTurnoAtacante = useCallback((dano = 200, premioPorCeder = false) => {
+  const iniciarTurnoAtacante = useCallback((dano = 200, premioPorCeder = false, porTiempoAgotado = false) => {
     if (hpAtacante <= 0) {
       setJuegoTerminado('victoria');
       return;
@@ -166,6 +191,7 @@ export default function Home({ testCartas }: HomeProps = {}) {
 
     const ataque = ataquesEnemigos[Math.floor(Math.random() * ataquesEnemigos.length)];
     setMensajeAtaqueEnemigo(`${ataque} Recibes ${dano} HP de daño. ${recompensas.join(' ')}`.trim());
+    setAnimarAtaqueEnemigo(dano === 200 || porTiempoAgotado);
     setResultado('ataque_enemigo');
   }, [hpAtacante, robarCartas]);
 
@@ -258,7 +284,7 @@ export default function Home({ testCartas }: HomeProps = {}) {
 
     const timer = setTimeout(() => {
       setMensajeError(null);
-      iniciarTurnoAtacante(atkProblema);
+      iniciarTurnoAtacante(atkProblema, false, true);
     }, 3000);
 
     return () => clearTimeout(timer);
@@ -352,6 +378,10 @@ export default function Home({ testCartas }: HomeProps = {}) {
   const textoAccionPrevisualizada = cartaPrevisualizada?.efecto === 'cura' || cartaPrevisualizada?.efecto === 'skip'
     ? 'Usar carta'
     : 'Atacar';
+
+  const cierreTituloAtaque = mensajeAtaqueEnemigo.indexOf('!');
+  const tituloAtaqueEnemigo = cierreTituloAtaque >= 0 ? mensajeAtaqueEnemigo.slice(0, cierreTituloAtaque + 1) : '';
+  const detalleAtaqueEnemigo = cierreTituloAtaque >= 0 ? mensajeAtaqueEnemigo.slice(cierreTituloAtaque + 1).trim() : mensajeAtaqueEnemigo;
 
   const ejecutarContraataque = () => {
     if (!esperandoContraataque || juegoTerminado) return;
@@ -631,7 +661,7 @@ export default function Home({ testCartas }: HomeProps = {}) {
             {nivelProblema > 1 && <span className="text-xs font-bold bg-orange-600 text-white px-2 py-0.5 rounded animate-pulse">NIVEL {nivelProblema}</span>}
           </div>
           <h3 className="text-lg md:text-xl font-bold mb-1">{problemaActual.titulo}</h3>
-          <p className="text-gray-400 text-xs md:text-sm mb-2">{problemaActual.descripcion}</p>
+          <p className="problem-description text-gray-400 text-xs md:text-sm mb-2">{resaltarPistas(problemaActual.descripcion, problemaActual.skillRequerida)}</p>
           <div className="flex justify-between items-center text-sm font-mono font-bold mt-2">
             <span className="text-blue-400">Debilidad: {problemaActual.skillRequerida}</span>
             <span className="text-red-400">ATK: {atkProblema}</span>
@@ -648,17 +678,17 @@ export default function Home({ testCartas }: HomeProps = {}) {
           </AnimatePresence>
         </div>
 
-        <div className="game-result-slot w-full h-[clamp(4rem,18vh,8rem)] shrink-0 flex justify-center items-center relative z-30 pointer-events-none px-1">
+        <div className="game-result-slot w-full h-[clamp(10rem,22vh,11rem)] shrink-0 flex justify-center items-center relative z-30 pointer-events-none px-1">
           <AnimatePresence>
             {resultado && (
-              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className={`game-result-panel p-2 sm:p-3 rounded-xl text-center w-full max-w-lg md:max-w-2xl h-full max-h-full overflow-hidden pointer-events-auto shadow-2xl backdrop-blur-md
+              <motion.div data-result={resultado} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className={`game-result-panel p-2 sm:p-3 rounded-xl text-center w-full max-w-lg md:max-w-2xl h-full max-h-full overflow-hidden pointer-events-auto shadow-2xl backdrop-blur-md
                 ${resultado === 'exito' ? 'bg-[#315c45]/95 border-2 border-[#76a58a] shadow-[0_0_24px_rgba(118,165,138,0.35)]' 
                 : resultado === 'exito_parcial' ? 'bg-[#705526]/95 border-2 border-[#d4aa62] shadow-[0_0_24px_rgba(212,170,98,0.32)]' 
                 : resultado === 'fallo' ? 'bg-[#633d34]/95 border-2 border-[#c78970] shadow-[0_0_24px_rgba(199,137,112,0.3)]' 
                 : resultado === 'contraataque' ? 'bg-[#62572d]/95 border-2 border-[#c6b36b] shadow-[0_0_24px_rgba(198,179,107,0.3)]' 
                 : resultado === 'soporte' ? 'bg-[#35586b]/95 border-2 border-[#83a9bc] shadow-[0_0_24px_rgba(131,169,188,0.3)]' 
                 : 'bg-[#542f36]/95 border-2 border-[#bd7c84] shadow-[0_0_24px_rgba(189,124,132,0.3)]'}`}>
-                <h4 className="font-bold text-xl mb-1 text-white">
+                <h4 className={`font-bold mb-1 text-white ${resultado === 'ataque_enemigo' ? 'text-base sm:text-lg' : 'text-xl'}`}>
                   {resultado === 'ataque_enemigo' ? '¡TURNO DEL ATACANTE!' 
                    : resultado === 'exito' ? `¡ATAQUE EXITOSO!` 
                    : resultado === 'exito_parcial' ? '¡MITIGACIÓN A MEDIAS!' 
@@ -666,9 +696,25 @@ export default function Home({ testCartas }: HomeProps = {}) {
                    : resultado === 'soporte' ? '¡EFECTO MÁGICO!' 
                    : resultado === 'fallo' ? '¡ATAQUE FALLIDO! DAÑO DE RETORNO' : '¡ATAQUE DEL ATACANTE!'}
                 </h4>
-                <p className="text-sm text-white font-medium line-clamp-4">
-                  {resultado === 'ataque_enemigo' ? mensajeAtaqueEnemigo : mensajeExitoParcial}
-                </p>
+                {resultado === 'ataque_enemigo' && animarAtaqueEnemigo && tituloAtaqueEnemigo ? (
+                  <div className="enemy-attack-copy">
+                    <motion.div
+                      key={tituloAtaqueEnemigo}
+                      initial={{ opacity: 0, y: -8, scale: .92 }}
+                      animate={{ opacity: 1, y: 0, scale: [1, 1.06, 1] }}
+                      transition={{ duration: .65, ease: 'easeOut' }}
+                      className="enemy-attack-callout"
+                    >
+                      <span aria-hidden="true">⚡</span>
+                      <strong>{tituloAtaqueEnemigo}</strong>
+                    </motion.div>
+                    <p className="text-sm text-white font-medium line-clamp-4">{detalleAtaqueEnemigo}</p>
+                  </div>
+                ) : (
+                  <p className="text-sm text-white font-medium line-clamp-4">
+                    {resultado === 'ataque_enemigo' ? mensajeAtaqueEnemigo : mensajeExitoParcial}
+                  </p>
+                )}
                 <p className="text-[10px] text-white/70 mt-2 uppercase tracking-widest">
                   {esperandoContraataque ? 'Puedes contraatacar o terminar tu turno' : resultado === 'ataque_enemigo' ? 'Después aparecerá un problema nuevo' : 'El turno continúa automáticamente'}
                 </p>

@@ -25,7 +25,7 @@ export default function AyudaPage() {
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Botón para volver al juego */}
         <Link href="/" className="inline-block mb-6 text-yellow-500 hover:text-yellow-400 font-bold transition-colors">
-          ← Volver al Duelo
+          Ir a Inicio
         </Link>
 
         <h1 className="text-3xl md:text-4xl font-bold text-center mb-8 text-yellow-500">📖 Manual del Duelista</h1>
@@ -48,36 +48,61 @@ export default function AyudaPage() {
           
           {/* PESTAÑA 1: REGLAS */}
           {pestañaActiva === 'reglas' && (
-            <div className="space-y-6 text-gray-300">
-              <h2 className="text-2xl font-bold text-white mb-4">Objetivo del Juego</h2>
-              <p>
-                Tu misión es resolver los <strong>problemas reales del ciclo de vida del software</strong> (retos de equipo, clientes exigentes y fallos técnicos) usando tus habilidades y experiencia. 
-                El duelo termina si tu HP llega a 0 o si logras reducir a 0 la amenaza del oponente.
-              </p>
+            <div className="rules-content space-y-6 text-gray-300">
+              <section className="rules-intro">
+                <h2 className="text-2xl font-bold text-white">Objetivo</h2>
+                <p className="mt-2">Resuelve problemas usando una carta del tipo indicado. Ganas si reduces a 0 los HP del atacante; pierdes si tus HP llegan a 0.</p>
+              </section>
 
-              <h3 className="text-xl font-bold text-yellow-500 mt-6">Mecánicas de Turno</h3>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Tienes <strong>20 segundos</strong> para elegir una carta o ceder. Si cedes o se agota el tiempo, el atacante te quita los HP indicados por el ATK del problema y muestra su mensaje; si sigues en pie, aparece otro problema. Al ceder, recibes una carta si sobrevives, tienes menos de 5 cartas y queda alguna en el mazo. Además, cada dos ataques del contrincante recibes una carta gratis si sigues en pie y tienes menos de 5 en la mano.</li>
-                <li>
-                  <strong>Acierto (tipo correcto):</strong> Si la habilidad de tu carta coincide con la debilidad del problema, reduces el HP del atacante en el ATK de la carta.
-                  <span className="text-sm text-gray-300 mt-1 block"><strong>Acierto fuerte:</strong> si el ATK de la carta es igual o mayor que el del problema, no recibes daño de retorno. <strong>Acierto débil:</strong> si es menor, recibes solo la diferencia de ATK como retorno, sin penalización; se muestra en ámbar.</span>
-                  <span className="text-sm text-gray-300 mt-1 block">Si ambos siguen en pie y tienes una carta de contraataque, puedes usarla o terminar tu turno. Si no juegas esa carta o el atacante sobrevive, responde con un mensaje, te quita 200 HP y aparece un problema nuevo.</span>
-                </li>
-                <li>
-                  <strong>Ataque fallido (tipo incorrecto):</strong> No reduces el HP del atacante. Recibes como retorno la <strong>diferencia de ATK más un 10% del ATK del problema</strong>. Si sigues en pie, el atacante responde con su mensaje y te quita otros 200 HP antes del siguiente problema. Se muestra en terracota.
-                </li>
-              </ul>
+              <section aria-labelledby="flujo-turno-titulo">
+                <h3 id="flujo-turno-titulo" className="text-xl font-bold mt-6">Tu turno, en 4 pasos</h3>
+                <ol className="rules-steps">
+                  <li><span>01</span><strong>Elige</strong><small>Tienes 20 segundos.</small></li>
+                  <li><span>02</span><strong>Compara</strong><small>Tipo de habilidad y ATK.</small></li>
+                  <li><span>03</span><strong>Resuelve</strong><small>Mira el resultado del golpe.</small></li>
+                  <li><span>04</span><strong>Continúa</strong><small>Nuevo problema o fin del duelo.</small></li>
+                </ol>
+              </section>
 
-              <h3 className="text-xl font-bold text-yellow-500 mt-6">Cartas Especiales (Soporte)</h3>
-              <ul className="list-disc pl-6 space-y-2">
-                <li><strong>Poción de Experiencia (🧪):</strong> Recupera los HP definidos por su efecto, sin superar el máximo de 4000. No provoca el ataque del contrincante y sigues con el mismo problema.</li>
-                <li><strong>Documentación / Refactorización (📜):</strong> Supera el problema actual y pasa al siguiente sin recibir el ataque del contrincante.</li>
-                <li><strong>Estudiar el Tema (📚):</strong> Te permite repasar antes de responder; evita el problema actual y pasa al siguiente sin recibir daño.</li>
-                <li><strong>Reunión de Equipo (👥):</strong> Alinea al equipo y evita responder el problema en ese momento; pasa al siguiente sin recibir daño.</li>
-                <li><strong>Contraataque Táctico (⚡):</strong> Después de un acierto, puedes jugar esta carta para restar su ATK al atacante una segunda vez. Si el atacante sobrevive, responderá con 200 HP de daño; si queda derrotado, ganas el duelo. También puedes terminar tu turno sin usarla.</li>
-              </ul>
+              <section aria-labelledby="resultados-ataque-titulo">
+                <h3 id="resultados-ataque-titulo" className="text-xl font-bold mt-6">¿Qué pasa al atacar?</h3>
+                <div className="rules-outcomes">
+                  <article className="rules-outcome rules-outcome-strong">
+                    <span className="rules-outcome-label">ACIERTO FUERTE</span>
+                    <h4>Tipo correcto y ATK suficiente</h4>
+                    <p>El atacante pierde el ATK de tu carta. No recibes daño de retorno.</p>
+                    <small>Si tienes una carta de contraataque, puedes usarla. El atacante responde con 200 HP solo si sobrevive.</small>
+                  </article>
+                  <article className="rules-outcome rules-outcome-weak">
+                    <span className="rules-outcome-label">ACIERTO DÉBIL</span>
+                    <h4>Tipo correcto, pero ATK menor</h4>
+                    <p>El atacante pierde el ATK de tu carta. Tú recibes solo la diferencia de ATK, sin penalización.</p>
+                    <small>Si tienes una carta de contraataque, puedes usarla. El atacante responde con 200 HP solo si sobrevive.</small>
+                  </article>
+                  <article className="rules-outcome rules-outcome-failed">
+                    <span className="rules-outcome-label">ATAQUE FALLIDO</span>
+                    <h4>Tipo de habilidad incorrecto</h4>
+                    <p>El atacante no pierde HP. Tú recibes la diferencia de ATK más un 10% del ATK del problema.</p>
+                    <small>Si sobrevives al retorno, el atacante responde con 200 HP.</small>
+                  </article>
+                </div>
+              </section>
 
-              <p className="text-sm text-gray-400 mt-4">Los mensajes de combate permanecen entre 5 y 10 segundos, según su longitud, para que puedas leerlos antes de que continúe el turno.</p>
+              <section aria-labelledby="especiales-titulo">
+                <h3 id="especiales-titulo" className="text-xl font-bold mt-6">Cartas especiales</h3>
+                <div className="rules-specials">
+                  <p><strong>Curación:</strong> recupera HP hasta un máximo de 4000 y conservas el problema actual.</p>
+                  <p><strong>Estudiar, reunirse o documentar:</strong> omite el problema y pasa al siguiente sin recibir daño.</p>
+                  <p><strong>Contraataque:</strong> tras un acierto, puedes jugarlo para restar su ATK una segunda vez al atacante.</p>
+                </div>
+              </section>
+
+              <section className="rules-turn-note" aria-labelledby="ceder-titulo">
+                <h3 id="ceder-titulo" className="text-lg font-bold">Si cedes o se acaba el tiempo</h3>
+                <p>El atacante te quita el ATK completo del problema. Si sobrevives, aparece otro. Al ceder robas una carta si hay en el mazo y tienes espacio; además, cada dos ataques enemigos robas otra si sigues en pie y tienes menos de 5.</p>
+              </section>
+
+              <p className="text-sm text-gray-400">Los mensajes de combate duran entre 5 y 10 segundos según su longitud. El aviso de tiempo agotado permanece 3 segundos antes de que ataque el contrincante.</p>
             </div>
           )}
 

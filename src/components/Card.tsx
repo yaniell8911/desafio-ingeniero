@@ -1,7 +1,19 @@
 "use client";
 
 import { motion } from 'framer-motion';
-import { CartaSkill } from '@/data/duelData';
+import { CartaSkill, SkillType } from '@/data/duelData';
+
+const etiquetasTipo: Record<SkillType, string> = {
+  Analisis: 'Análisis',
+  QA: 'QA',
+  Backend: 'Backend',
+  BaseDeDatos: 'Base de Datos',
+  Gestion: 'Gestión',
+  Soporte: 'Soporte',
+  Automatizacion: 'Automatización',
+  Seguridad: 'Seguridad',
+  DevOps: 'DevOps',
+};
 
 interface CardProps {
   carta: CartaSkill;
@@ -38,7 +50,7 @@ export default function Card({ carta, onClick, disabled, compact = false }: Card
       <div className={`game-card-description bg-[#fdfaf6] mt-1 ${compact ? 'p-1' : 'p-2'} border border-[#8b6d3f] text-black flex-1 flex flex-col overflow-hidden rounded-b`}>
         {/* Tipo de carta MÁS VISIBLE (Fondo oscuro) */}
         <div className="game-card-type bg-[#4a3b2c] text-white text-[10px] font-bold px-2 py-0.5 rounded-sm mb-1 uppercase tracking-wider shrink-0 text-center w-full min-w-0 truncate">
-          {carta.tipo}
+          {etiquetasTipo[carta.tipo]}
         </div>
         {/* Texto MÁS GRANDE (text-[12px]) */}
         <p className={`flex-1 min-h-0 overflow-hidden leading-tight ${compact ? 'text-[10px] line-clamp-6' : 'text-[12px] line-clamp-5'} pr-1`}>
