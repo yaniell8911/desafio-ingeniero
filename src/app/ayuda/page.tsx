@@ -19,7 +19,7 @@ export default function AyudaPage() {
   }, []);
 
   return (
-    <main className="h-dvh min-h-0 bg-neutral-900 text-white p-3 sm:p-4 md:p-8 relative overflow-y-auto overscroll-y-contain">
+    <main className="game-scene help-page h-dvh min-h-0 text-white p-3 sm:p-4 md:p-8 relative overflow-y-auto overscroll-y-contain">
       <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
       
       <div className="max-w-6xl mx-auto relative z-10">

@@ -471,9 +471,9 @@ export default function Home({ testCartas }: HomeProps = {}) {
   // --- MODO HISTORIA (INTRO) ---
   if (mostrarIntro) {
     return (
-        <main className="h-dvh min-h-0 w-full bg-neutral-900 flex items-start sm:items-center justify-center p-3 sm:p-4 relative overflow-y-auto overscroll-y-contain">
+        <main className="game-scene app-screen h-dvh min-h-0 w-full flex items-start sm:items-center justify-center p-3 sm:p-4 relative overflow-y-auto overscroll-y-contain">
         <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
-        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="my-2 sm:my-auto bg-neutral-800 border-4 border-yellow-600 p-4 pt-14 sm:p-8 sm:pt-8 rounded-xl text-center max-w-2xl w-full shadow-2xl relative z-10">
+        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="app-panel app-intro-panel my-2 sm:my-auto bg-neutral-800 border-4 border-yellow-600 p-4 pt-14 sm:p-8 sm:pt-8 rounded-xl text-center max-w-2xl w-full shadow-2xl relative z-10">
           <nav aria-label="Información del proyecto" className="absolute top-3 right-3 flex gap-2">
             <Link href="/ayuda?tab=reglas" aria-label="Abrir ayuda" title="Ayuda" className="size-10 rounded-full border border-yellow-500/70 bg-neutral-900 text-yellow-400 hover:bg-yellow-500 hover:text-black transition-colors flex items-center justify-center">
               <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1-1.9 1.4-1.9 3"/><path d="M12 17h.01"/></svg>
@@ -510,13 +510,13 @@ export default function Home({ testCartas }: HomeProps = {}) {
   // --- MODAL DE NOMBRE ---
   if (mostrarModalNombre) {
     return (
-        <main className="h-dvh min-h-0 w-full bg-neutral-900 flex items-start sm:items-center justify-center p-3 sm:p-4 relative overflow-y-auto overscroll-y-contain">
+        <main className="game-scene app-screen h-dvh min-h-0 w-full flex items-start sm:items-center justify-center p-3 sm:p-4 relative overflow-y-auto overscroll-y-contain">
         <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
-        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="my-2 sm:my-auto bg-neutral-800 border-2 border-yellow-600 p-4 sm:p-8 rounded-xl text-center max-w-md w-full shadow-2xl relative z-10">
+        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="app-panel app-name-panel my-2 sm:my-auto bg-neutral-800 border-2 border-yellow-600 p-4 sm:p-8 rounded-xl text-center max-w-md w-full shadow-2xl relative z-10">
           <h1 className="text-3xl font-bold mb-2 text-yellow-500">¿Quién osa desafiarme?</h1>
           <p className="text-gray-400 mb-6 text-sm">Antes de empezar, ¿cómo te llamas, Duelista?</p>
           <form onSubmit={(e) => { e.preventDefault(); const nombre = nombreJugador.trim(); if (nombre) { localStorage.setItem('duelista_nombre', nombre); setNombreJugador(nombre); setMostrarModalNombre(false); } }} className="flex flex-col gap-4">
-            <input type="text" value={nombreJugador} onChange={(e) => setNombreJugador(e.target.value)} placeholder="Tu nombre o alias..." className="w-full bg-neutral-900 border border-gray-600 text-white px-4 py-3 rounded focus:outline-none focus:border-yellow-500 text-center font-bold" autoFocus />
+            <input type="text" value={nombreJugador} onChange={(e) => setNombreJugador(e.target.value)} placeholder="Tu nombre o alias..." className="app-name-input w-full bg-neutral-900 border border-gray-600 text-white px-4 py-3 rounded focus:outline-none focus:border-yellow-500 text-center font-bold" autoFocus />
             <button type="submit" className="bg-yellow-600 hover:bg-yellow-500 text-black font-bold py-3 rounded transition-colors">¡Comenzar Duelo!</button>
           </form>
         </motion.div>
@@ -551,7 +551,7 @@ export default function Home({ testCartas }: HomeProps = {}) {
 
   // --- TABLERO DE JUEGO ---
   return (
-    <main className="h-dvh min-h-0 w-full bg-neutral-900 text-white flex flex-col p-2 md:p-3 overflow-hidden relative">
+    <main className="game-scene h-dvh min-h-0 w-full text-white flex flex-col p-2 md:p-3 overflow-hidden relative">
       <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
       
       {/* MENSAJE DE ERROR */}
@@ -564,19 +564,19 @@ export default function Home({ testCartas }: HomeProps = {}) {
       </AnimatePresence>
 
       {/* HUD SUPERIOR */}
-      <div className="w-full grid grid-cols-2 sm:flex sm:justify-between items-start gap-1 px-1 sm:px-4 relative z-10 shrink-0">
-        <div className={`col-start-1 row-start-1 min-w-0 bg-blue-900/80 border px-2 py-1 sm:px-4 sm:py-2 rounded-lg shadow-lg flex items-center gap-1 sm:gap-3 transition-colors ${hpJugador <= 1000 ? 'border-red-500 animate-pulse bg-red-900/80' : 'border-blue-500'}`}>
+      <div className="game-hud w-full grid grid-cols-2 sm:flex sm:justify-between items-start gap-1 px-1 sm:px-4 relative z-10 shrink-0">
+        <div className={`game-hud-player col-start-1 row-start-1 min-w-0 bg-blue-900/80 border px-2 py-1 sm:px-4 sm:py-2 rounded-lg shadow-lg flex items-center gap-1 sm:gap-3 transition-colors ${hpJugador <= 1000 ? 'border-red-500 animate-pulse bg-red-900/80' : 'border-blue-500'}`}>
           <span className="text-2xl">🧑‍💻</span>
           <div className="min-w-0 flex-1 w-full sm:w-32 md:w-48">
             <p className="text-[10px] sm:text-xs text-blue-300 font-bold uppercase truncate">{nombreJugador} (Tu Turno)</p>
-            <div className="w-full bg-neutral-950 rounded-full h-4 border border-neutral-700 overflow-hidden relative mt-1">
-              <motion.div className={`h-full ${hpJugador > 2000 ? 'bg-green-500' : hpJugador > 1000 ? 'bg-yellow-500' : 'bg-red-500'}`} initial={{ width: '100%' }} animate={{ width: `${(hpJugador / 4000) * 100}%` }} />
+            <div className="game-hp-track w-full bg-neutral-950 rounded-full h-4 border border-neutral-700 overflow-hidden relative mt-1">
+              <motion.div className={`game-hp-fill game-hp-fill-player h-full ${hpJugador > 2000 ? 'bg-green-500' : hpJugador > 1000 ? 'bg-yellow-500' : 'bg-red-500'}`} initial={{ width: '100%' }} animate={{ width: `${(hpJugador / 4000) * 100}%` }} />
               <span data-testid="hp-jugador" className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow-md">{hpJugador} / 4000 HP</span>
             </div>
           </div>
         </div>
 
-        <div className="col-span-2 row-start-2 sm:col-auto sm:row-auto flex flex-row items-center justify-center gap-2">
+        <div className="game-hud-controls col-span-2 row-start-2 sm:col-auto sm:row-auto flex flex-row items-center justify-center gap-2">
           <div className={`bg-neutral-800 border-2 px-3 py-1 rounded-full shadow-lg flex items-center justify-center font-mono font-bold text-base sm:text-xl transition-colors ${tiempoRestante <= 5 ? 'border-red-500 text-red-500 animate-pulse' : 'border-gray-600 text-gray-300'}`}>
             ⏳ {tiempoRestante}s
           </div>
@@ -604,20 +604,20 @@ export default function Home({ testCartas }: HomeProps = {}) {
           </button>
         </div>
         
-        <div className={`col-start-2 row-start-1 min-w-0 bg-red-900/80 border px-2 py-1 sm:px-4 sm:py-2 rounded-lg shadow-lg flex items-center gap-1 sm:gap-3 flex-row-reverse transition-colors ${hpAtacante <= 2000 ? 'border-green-500 animate-pulse bg-green-900/80' : 'border-red-500'}`}>
+        <div className={`game-hud-enemy col-start-2 row-start-1 min-w-0 bg-red-900/80 border px-2 py-1 sm:px-4 sm:py-2 rounded-lg shadow-lg flex items-center gap-1 sm:gap-3 flex-row-reverse transition-colors ${hpAtacante <= 2000 ? 'border-green-500 animate-pulse bg-green-900/80' : 'border-red-500'}`}>
           <span className="text-2xl">👹</span>
           <div className="min-w-0 flex-1 w-full sm:w-32 md:w-48 text-right">
             <p className="text-[10px] sm:text-xs text-red-300 font-bold uppercase truncate">Atacante</p>
-            <div className="w-full bg-neutral-950 rounded-full h-4 border border-neutral-700 overflow-hidden relative mt-1">
-              <motion.div className={`h-full ${hpAtacante > 4000 ? 'bg-red-600' : hpAtacante > 2000 ? 'bg-orange-500' : 'bg-yellow-500'}`} initial={{ width: '100%' }} animate={{ width: `${(hpAtacante / 8000) * 100}%` }} />
+            <div className="game-hp-track w-full bg-neutral-950 rounded-full h-4 border border-neutral-700 overflow-hidden relative mt-1">
+              <motion.div className={`game-hp-fill game-hp-fill-enemy h-full ${hpAtacante > 4000 ? 'bg-red-600' : hpAtacante > 2000 ? 'bg-orange-500' : 'bg-yellow-500'}`} initial={{ width: '100%' }} animate={{ width: `${(hpAtacante / 8000) * 100}%` }} />
               <span data-testid="hp-atacante" className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow-md">{hpAtacante} / 8000 HP</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-evenly gap-1 relative w-full max-w-5xl mx-auto py-1">
-        <motion.div layout className={`shrink-0 bg-neutral-800 border-2 p-3 md:py-2 md:px-6 rounded-xl w-full max-w-3xl text-center z-10 ${nivelProblema > 1 ? 'border-[#b88450] shadow-[0_0_18px_rgba(184,132,80,0.24)]' : 'border-[#75454a] shadow-[0_0_18px_rgba(117,69,74,0.2)]'}`}>
+      <div className="game-arena flex-1 min-h-0 flex flex-col items-center justify-evenly gap-1 relative w-full max-w-5xl mx-auto py-1">
+        <motion.div layout className={`game-problem-panel shrink-0 bg-neutral-800 border-2 p-3 md:py-2 md:px-6 rounded-xl w-full max-w-3xl text-center z-10 ${nivelProblema > 1 ? 'border-[#b88450] shadow-[0_0_18px_rgba(184,132,80,0.24)]' : 'border-[#75454a] shadow-[0_0_18px_rgba(117,69,74,0.2)]'}`}>
           <div className="flex justify-between items-center mb-1">
             <h2 className="text-xs font-bold text-[#c78379] tracking-widest uppercase">Problema Actual:</h2>
             {nivelProblema > 1 && <span className="text-xs font-bold bg-orange-600 text-white px-2 py-0.5 rounded animate-pulse">NIVEL {nivelProblema}</span>}
@@ -630,7 +630,7 @@ export default function Home({ testCartas }: HomeProps = {}) {
           </div>
         </motion.div>
 
-        <div className="h-[clamp(3rem,12vh,7rem)] shrink-0 w-full flex items-center justify-center relative z-20">
+        <div className="game-action-orbit h-[clamp(3rem,12vh,7rem)] shrink-0 w-full flex items-center justify-center relative z-20">
           <AnimatePresence>
             {cartaSeleccionada && (
               <motion.div initial={{ y: 100, opacity: 0, rotateY: 180, scale: 0.7 }} animate={{ y: 0, opacity: 1, rotateY: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.7 }} transition={{ type: "spring", stiffness: 80, damping: 12 }} style={{ transformStyle: "preserve-3d" }} className={`absolute flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full border-4 ${resultado === 'exito' ? 'bg-[#456b55]/25 border-[#76a58a] shadow-[0_0_24px_rgba(118,165,138,0.4)]' : resultado === 'contraataque' ? 'bg-[#75672f]/25 border-[#c6b36b] shadow-[0_0_24px_rgba(198,179,107,0.4)]' : resultado === 'exito_parcial' ? 'bg-[#80602a]/25 border-[#d4aa62] shadow-[0_0_24px_rgba(212,170,98,0.4)]' : resultado === 'fallo' ? 'bg-[#70463c]/25 border-[#c78970] shadow-[0_0_24px_rgba(199,137,112,0.4)]' : resultado === 'soporte' ? 'bg-[#456579]/25 border-[#83a9bc] shadow-[0_0_24px_rgba(131,169,188,0.4)]' : 'bg-[#70434a]/25 border-[#bd7c84] shadow-[0_0_24px_rgba(189,124,132,0.4)]'}`}>
@@ -640,10 +640,10 @@ export default function Home({ testCartas }: HomeProps = {}) {
           </AnimatePresence>
         </div>
 
-        <div className="w-full h-[clamp(4rem,18vh,8rem)] shrink-0 flex justify-center items-center relative z-30 pointer-events-none px-1">
+        <div className="game-result-slot w-full h-[clamp(4rem,18vh,8rem)] shrink-0 flex justify-center items-center relative z-30 pointer-events-none px-1">
           <AnimatePresence>
             {resultado && (
-              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className={`p-2 sm:p-3 rounded-xl text-center w-full max-w-lg md:max-w-2xl h-full max-h-full overflow-hidden pointer-events-auto shadow-2xl backdrop-blur-md 
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className={`game-result-panel p-2 sm:p-3 rounded-xl text-center w-full max-w-lg md:max-w-2xl h-full max-h-full overflow-hidden pointer-events-auto shadow-2xl backdrop-blur-md
                 ${resultado === 'exito' ? 'bg-[#315c45]/95 border-2 border-[#76a58a] shadow-[0_0_24px_rgba(118,165,138,0.35)]' 
                 : resultado === 'exito_parcial' ? 'bg-[#705526]/95 border-2 border-[#d4aa62] shadow-[0_0_24px_rgba(212,170,98,0.32)]' 
                 : resultado === 'fallo' ? 'bg-[#633d34]/95 border-2 border-[#c78970] shadow-[0_0_24px_rgba(199,137,112,0.3)]' 
@@ -671,14 +671,14 @@ export default function Home({ testCartas }: HomeProps = {}) {
       </div>
 
       {/* ZONA INFERIOR */}
-      <div className="w-full grid grid-cols-[1fr_auto] grid-rows-[minmax(0,1fr)_auto] items-stretch sm:flex sm:justify-between sm:items-end relative z-10 pb-1 sm:pb-0 shrink-0 h-[clamp(13rem,42vh,21rem)] sm:h-[clamp(11rem,34vh,18rem)] px-1 sm:px-2 md:px-8 gap-1">
+      <div className="game-bottom-zone w-full grid grid-cols-[1fr_auto] grid-rows-[minmax(0,1fr)_auto] items-stretch sm:flex sm:justify-between sm:items-end relative z-10 pb-1 sm:pb-0 shrink-0 h-[clamp(13rem,42vh,21rem)] sm:h-[clamp(11rem,34vh,18rem)] px-1 sm:px-2 md:px-8 gap-1">
         
         {/* DECK */}
-        <div className="col-start-1 row-start-2 h-14 flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-2 sm:gap-0 w-auto sm:w-24 sm:h-auto shrink-0">
+        <div className="game-deck col-start-1 row-start-2 h-14 flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-2 sm:gap-0 w-auto sm:w-24 sm:h-auto shrink-0">
           <div className="relative w-8 h-11 sm:w-[clamp(3rem,8vw,6rem)] sm:h-[clamp(4rem,12vh,8rem)] flex items-center justify-center">
             {Array.from({ length: Math.min(3, deck.length) }).map((_, i) => (
-              <div key={i} className="absolute w-7 h-10 sm:w-[clamp(2.75rem,6vw,5rem)] sm:h-[clamp(4rem,10vh,7rem)] bg-[#f4f1ea] border border-gray-400 rounded-sm shadow-md overflow-hidden flex flex-col p-1 sm:p-2 transition-all duration-300" style={{ transform: `translateY(-${i * 3}px) translateX(${i * 2}px) rotateZ(${i * 2}deg)`, zIndex: i, boxShadow: i === Math.min(3, deck.length) - 1 ? '0 4px 6px -1px rgba(0, 0, 0, 0.5)' : 'none' }}>
-                <div className="w-3 h-3 sm:w-8 sm:h-8 rounded-full bg-gray-400 mx-auto mb-1 sm:mb-2 shrink-0"></div>
+              <div key={i} className="game-deck-back absolute w-7 h-10 sm:w-[clamp(2.75rem,6vw,5rem)] sm:h-[clamp(4rem,10vh,7rem)] bg-[#f4f1ea] border border-gray-400 rounded-sm shadow-md overflow-hidden flex flex-col p-1 sm:p-2 transition-all duration-300" style={{ transform: `translateY(-${i * 3}px) translateX(${i * 2}px) rotateZ(${i * 2}deg)`, zIndex: i, boxShadow: i === Math.min(3, deck.length) - 1 ? '0 4px 6px -1px rgba(0, 0, 0, 0.5)' : 'none' }}>
+                <div className="game-deck-sigil w-3 h-3 sm:w-8 sm:h-8 rounded-full bg-gray-400 mx-auto mb-1 sm:mb-2 shrink-0"></div>
                 <div className="w-full h-1 bg-gray-300 mb-1"></div>
                 <div className="w-3/4 h-1 bg-gray-300 mb-1 mx-auto"></div>
                 <div className="hidden sm:block w-5/6 h-1 bg-gray-200 mb-3 mx-auto"></div>
@@ -716,7 +716,7 @@ export default function Home({ testCartas }: HomeProps = {}) {
         </div>
 
         {/* ACCIONES */}
-        <div className="col-start-2 row-start-2 h-14 flex flex-row sm:flex-col items-center justify-end sm:justify-center w-auto sm:w-24 sm:h-auto shrink-0">
+        <div className="game-surrender col-start-2 row-start-2 h-14 flex flex-row sm:flex-col items-center justify-end sm:justify-center w-auto sm:w-24 sm:h-auto shrink-0">
           {esperandoContraataque ? (
              <div className="flex flex-row sm:flex-col gap-1 sm:gap-2 items-center">
                <button onClick={ejecutarContraataque} className="bg-yellow-600 hover:bg-yellow-500 text-black px-3 py-2 rounded text-xs font-bold animate-pulse">
@@ -727,7 +727,7 @@ export default function Home({ testCartas }: HomeProps = {}) {
                </button>
              </div>
           ) : (
-            <button onClick={(e) => { e.stopPropagation(); cederTurno(); }} disabled={Boolean(cartaSeleccionada || resultado || juegoTerminado)} className={`border-2 rounded-full sm:rounded-lg w-14 h-14 sm:w-20 sm:h-auto px-1 sm:px-4 py-1 sm:py-3 shadow-lg text-[9px] sm:text-sm font-bold transition-all flex flex-col items-center justify-center gap-0.5 sm:gap-1 ${resultado || juegoTerminado ? 'bg-neutral-800 border-neutral-600 text-gray-500 opacity-60 cursor-not-allowed' : 'bg-red-900/80 border-red-500 hover:bg-red-800 text-white shadow-[0_0_15px_rgba(239,68,68,0.5)]'}`}>
+            <button onClick={(e) => { e.stopPropagation(); cederTurno(); }} disabled={Boolean(cartaSeleccionada || resultado || juegoTerminado)} className={`game-surrender-button border-2 rounded-full sm:rounded-lg w-14 h-14 sm:w-20 sm:h-auto px-1 sm:px-4 py-1 sm:py-3 shadow-lg text-[9px] sm:text-sm font-bold transition-all flex flex-col items-center justify-center gap-0.5 sm:gap-1 ${resultado || juegoTerminado ? 'bg-neutral-800 border-neutral-600 text-gray-500 opacity-60 cursor-not-allowed' : 'bg-red-900/80 border-red-500 hover:bg-red-800 text-white shadow-[0_0_15px_rgba(239,68,68,0.5)]'}`}>
               <span className="text-2xl leading-none">🛡️</span>
               Ceder
             </button>
