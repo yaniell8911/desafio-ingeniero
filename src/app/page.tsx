@@ -195,14 +195,11 @@ export default function Home({ testCartas }: HomeProps = {}) {
 
   // 2. TEMPORIZADOR
   useEffect(() => {
-    if (juegoPausado || mostrarConfirmacionHuir || juegoTerminado || mostrarModalNombre || mostrarIntro || cartaSeleccionada || resultado || esperandoContraataque) return;
+    if (juegoPausado || mostrarConfirmacionHuir || juegoTerminado || mostrarModalNombre || mostrarIntro || cartaSeleccionada || resultado || esperandoContraataque || mensajeError) return;
 
     if (tiempoRestante <= 0) {
-      const timer = setTimeout(() => {
-        setMensajeError("¡Tiempo agotado! El atacante no espera.");
-        iniciarTurnoAtacante(atkProblema);
-      }, 0);
-      return () => clearTimeout(timer);
+      setMensajeError("Se agotó el tiempo para responder. El atacante tomará el turno.");
+      return;
     }
 
     const timer = setInterval(() => {
@@ -210,7 +207,7 @@ export default function Home({ testCartas }: HomeProps = {}) {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [tiempoRestante, juegoPausado, mostrarConfirmacionHuir, resultado, juegoTerminado, mostrarModalNombre, mostrarIntro, cartaSeleccionada, esperandoContraataque, iniciarTurnoAtacante, atkProblema]);
+  }, [tiempoRestante, juegoPausado, mostrarConfirmacionHuir, resultado, juegoTerminado, mostrarModalNombre, mostrarIntro, cartaSeleccionada, esperandoContraataque, iniciarTurnoAtacante, atkProblema, mensajeError]);
 
   // Cada fase tiene una sola transición: acción del jugador, turno del atacante y problema nuevo.
   useEffect(() => {
@@ -257,11 +254,15 @@ export default function Home({ testCartas }: HomeProps = {}) {
   }, [resultado, juegoTerminado, juegoPausado, mostrarConfirmacionHuir, hpJugador, hpAtacante, esperandoContraataque, cartaSeleccionada, mensajeAtaqueEnemigo, mensajeExitoParcial, avanzarAlSiguienteProblema, iniciarTurnoAtacante]);
 
   useEffect(() => {
-    if (mensajeError) {
-      const timer = setTimeout(() => setMensajeError(null), 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [mensajeError]);
+    if (!mensajeError) return;
+
+    const timer = setTimeout(() => {
+      setMensajeError(null);
+      iniciarTurnoAtacante(atkProblema);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [mensajeError, iniciarTurnoAtacante, atkProblema]);
 
   const manejarLanzamiento = (carta: CartaSkill) => {
     if (cartaSeleccionada || mostrarModalNombre || juegoTerminado) return;
@@ -380,6 +381,8 @@ export default function Home({ testCartas }: HomeProps = {}) {
 
   const huirDelDuelo = () => {
     cerrarBurbuja();
+    localStorage.removeItem('duelista_nombre');
+    setNombreJugador('');
     const cartasUnicas = cartas.filter((carta, index, self) =>
       index === self.findIndex((c) => c.id === carta.id)
     );
@@ -403,7 +406,7 @@ export default function Home({ testCartas }: HomeProps = {}) {
     setEsperandoContraataque(false);
     setJuegoPausado(false);
     setMostrarConfirmacionHuir(false);
-    setMostrarModalNombre(false);
+    setMostrarModalNombre(true);
     setMano(manoInicial);
     manoRef.current = manoInicial;
     setDeck(mazoInicial);
@@ -527,23 +530,23 @@ export default function Home({ testCartas }: HomeProps = {}) {
   // --- PANTALLA DE FIN DE JUEGO ---
   if (juegoTerminado) {
     return (
-        <main className="h-dvh w-full bg-neutral-900 flex items-center justify-center p-4 relative overflow-hidden">
+        <main className="game-scene h-dvh w-full flex items-center justify-center p-4 relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
-        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-neutral-800 border-4 p-8 rounded-xl text-center max-w-lg shadow-2xl relative z-10" style={{ borderColor: juegoTerminado === 'victoria' ? '#eab308' : '#ef4444' }}>
-          <h1 className="text-4xl font-bold mb-4" style={{ color: juegoTerminado === 'victoria' ? '#eab308' : '#ef4444' }}>
+        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`app-panel game-over-panel ${juegoTerminado === 'victoria' ? 'game-over-victory' : 'game-over-defeat'} border-4 p-5 sm:p-8 rounded-xl text-center max-w-lg w-full shadow-2xl relative z-10`}>
+          <h1 className="game-over-title text-3xl sm:text-4xl font-bold mb-4">
             {juegoTerminado === 'victoria' ? `¡${nombreJugador.toUpperCase()}, HAS GANADO!` : `¡${nombreJugador.toUpperCase()}, DUELO PERDIDO!`}
           </h1>
-          <div className="flex justify-center gap-8 mb-8 bg-neutral-900/50 p-4 rounded-lg border border-gray-700">
+          <div className="game-over-stats flex justify-center gap-8 mb-8 p-4 rounded-lg border">
             <div>
-              <p className="text-xs text-gray-500 uppercase font-bold">Tu HP</p>
+              <p className="text-xs text-gray-400 uppercase font-bold">Tu HP</p>
               <p className={`text-2xl font-mono ${hpJugador <= 0 ? 'text-red-500' : 'text-yellow-500'}`}>{hpJugador}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-500 uppercase font-bold">HP del Atacante</p>
+              <p className="text-xs text-gray-400 uppercase font-bold">HP del Atacante</p>
               <p className={`text-2xl font-mono ${hpAtacante <= 0 ? 'text-green-500' : 'text-red-500'}`}>{hpAtacante}</p>
             </div>
           </div>
-          <button onClick={reiniciarJuego} className="bg-yellow-600 text-white font-bold py-3 px-8 rounded hover:bg-yellow-500 transition-colors text-lg">Jugar de Nuevo</button>
+          <button onClick={reiniciarJuego} className="app-primary-button text-slate-950 font-bold py-3 px-8 rounded-lg transition-colors text-lg">Jugar de Nuevo</button>
         </motion.div>
       </main>
     );
@@ -554,12 +557,17 @@ export default function Home({ testCartas }: HomeProps = {}) {
     <main className="game-scene h-dvh min-h-0 w-full text-white flex flex-col p-2 md:p-3 overflow-hidden relative">
       <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
       
-      {/* MENSAJE DE ERROR */}
+      {/* AVISO DE TIEMPO AGOTADO */}
       <AnimatePresence>
         {mensajeError && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="relative mx-auto z-50 shrink-0 bg-red-600 text-white px-4 py-2 rounded-lg shadow-2xl font-bold text-sm max-w-[calc(100vw-1rem)] text-center">
-            <span>⚠️</span> {mensajeError}
-          </motion.div>
+          <div className="absolute inset-0 z-[80] flex items-center justify-center p-5 pointer-events-none">
+            <motion.div initial={{ opacity: 0, scale: .9, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: .95 }} className="timeout-notice w-full max-w-lg rounded-xl border px-5 py-5 text-center shadow-2xl">
+              <span aria-hidden="true" className="text-3xl">⌛</span>
+              <h2 className="mt-2 text-xl font-black uppercase tracking-wide">Tiempo agotado</h2>
+              <p className="mt-2 text-sm sm:text-base leading-relaxed">{mensajeError}</p>
+              <p className="mt-3 text-[10px] uppercase tracking-[.18em] text-white/65">El turno del atacante comienza en breve</p>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
 

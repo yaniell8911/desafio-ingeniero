@@ -331,6 +331,36 @@ body {
   text-shadow: 0 0 20px rgb(67 181 225 / 30%);
 }
 
+.game-over-panel.game-over-victory { border-color: #e9bd58 !important; }
+.game-over-panel.game-over-defeat { border-color: #df7580 !important; }
+
+.game-over-victory .game-over-title {
+  color: #f1ce75;
+  text-shadow: 0 0 24px rgb(241 206 117 / 28%);
+}
+
+.game-over-defeat .game-over-title {
+  color: #f08d96;
+  text-shadow: 0 0 24px rgb(240 141 150 / 25%);
+}
+
+.game-over-stats {
+  border-color: rgb(103 175 207 / 36%);
+  background: linear-gradient(145deg, rgb(7 19 30 / 90%), rgb(15 31 46 / 92%));
+  box-shadow: inset 0 0 18px rgb(55 146 185 / 8%);
+}
+
+.timeout-notice {
+  border-color: #e4b95b;
+  background: linear-gradient(145deg, rgb(64 48 24 / 97%), rgb(24 29 37 / 98%));
+  color: #fff8e6;
+  box-shadow: 0 0 32px rgb(222 170 66 / 28%), inset 0 0 18px rgb(222 170 66 / 10%);
+  backdrop-filter: blur(14px);
+}
+
+.timeout-notice h2 { color: #f2ca69; }
+.timeout-notice p { color: #e5d9bd; }
+
 .app-intro-panel > p,
 .app-name-panel > p { color: #c2d1dc; }
 
@@ -526,6 +556,11 @@ nextjs-portal {
   }
 
   .app-intro-panel > div > div > div { min-width: 3.8rem; }
+
+  .game-over-stats {
+    gap: 1.25rem;
+    padding: .85rem;
+  }
 
   .help-page .max-w-6xl > div:last-child {
     border-radius: 12px;
