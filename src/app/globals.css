@@ -22,5 +22,58 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Oculta el indicador flotante de desarrollo de Next.js. */
+nextjs-portal {
+  display: none !important;
+}
+
+.game-card {
+  width: clamp(6rem, 14vw, 9rem);
+  height: clamp(9rem, 30vh, 15rem);
+}
+
+.game-card-image {
+  height: clamp(2.5rem, 8vh, 5rem);
+}
+
+.game-hand-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.game-hand-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.card-action-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  width: 18px;
+  height: 18px;
+  background: #fffaf0;
+  border-right: 2px solid #d5c39d;
+  border-bottom: 2px solid #d5c39d;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.card-action-bubble.is-below::after {
+  top: -11px;
+  bottom: auto;
+  transform: translateX(-50%) rotate(225deg);
+}
+
+@media (max-width: 639px) {
+  .game-card {
+    width: clamp(6.5rem, 28vw, 7.5rem);
+    height: clamp(9rem, 26vh, 13rem);
+  }
+
+  .game-card-image {
+    height: clamp(2rem, 6vh, 3rem);
+  }
 }
